@@ -44,6 +44,35 @@ def categorical_raster(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
+def raster_with_nodata(tmp_path: Path) -> Path:
+    """A 10x10 raster whose left half (cols 0-4) is nodata=0.
+
+    Right half: top-right (rows 0-4) is class 1, bottom-right is class 2. A
+    polygon over the whole raster is 50% nodata, 25% class 1, 25% class 2, so a
+    denominator that excludes nodata should report 0.5 for each of class 1 and 2.
+    """
+    arr = np.zeros((10, 10), dtype=np.uint8)  # 0 = nodata, fills the left half
+    arr[:5, 5:] = 1
+    arr[5:, 5:] = 2
+
+    path = tmp_path / "nodata.tif"
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        height=10,
+        width=10,
+        count=1,
+        dtype=arr.dtype,
+        crs="EPSG:3857",
+        transform=from_origin(0, 10, 1, 1),
+        nodata=0,
+    ) as dst:
+        dst.write(arr, 1)
+    return path
+
+
+@pytest.fixture
 def polygons() -> gpd.GeoDataFrame:
     """Three test polygons against the 10x10 raster:
 

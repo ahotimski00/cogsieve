@@ -8,8 +8,6 @@ comparison against the standard zonal-stats path.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import geopandas as gpd
 import rasterio
 from exactextract import exact_extract
@@ -26,6 +24,10 @@ def class_coverage(
     Returns a copy of `polygons` with one column per class in screen.all_classes
     (named via screen.column_for), the aggregate `pass_column`, and a boolean
     `keep_column` reflecting the threshold (respecting `invert`).
+
+    Fractions are normalized over each polygon's valid (non-nodata) cells; nodata
+    is excluded from the denominator, so the per-class fractions of any polygon
+    that touches at least one valid cell sum to ~1.0.
     """
     raster_path = str(screen.raster)
     with rasterio.open(raster_path) as src:
@@ -69,29 +71,33 @@ def class_coverage(
 
 
 def cache_key(screen: CoverageScreen, polygon_hash: str) -> str:
-    """Deterministic cache key for a screen against a specific polygon set."""
-    classes = "-".join(str(c) for c in sorted(screen.all_classes))
-    return f"{screen.name}__{polygon_hash}__cls{classes}__thr{screen.min_coverage}"
+    """Deterministic cache key for a screen against a specific polygon set.
+
+    Includes every parameter that changes the stored `keep_column`: the pass and
+    track class sets (kept separate, since only pass classes count toward the
+    threshold), the threshold, and `invert`. Omitting `invert` here would let a
+    re-run with a flipped polarity replay a stale keep column.
+    """
+    pass_cls = "-".join(str(c) for c in sorted(screen.pass_classes))
+    track_cls = "-".join(str(c) for c in sorted(screen.track_classes))
+    polarity = "inv" if screen.invert else "std"
+    return (
+        f"{screen.name}__{polygon_hash}__pass{pass_cls}__track{track_cls}"
+        f"__thr{screen.min_coverage}__{polarity}"
+    )
 
 
 def polygon_hash(polygons: gpd.GeoDataFrame) -> str:
-    """Stable short hash of polygon geometries + count, for cache invalidation."""
+    """Stable short hash of polygon geometries + count, for cache invalidation.
+
+    Hashes the actual geometry bytes (WKB), not just the overall bounding box,
+    so two different polygon sets that happen to share a count and extent do not
+    collide on the same cache key.
+    """
     import hashlib
 
     h = hashlib.sha1()
     h.update(str(len(polygons)).encode())
-    h.update(polygons.total_bounds.tobytes())
+    for wkb in polygons.geometry.to_wkb():
+        h.update(wkb)
     return h.hexdigest()[:12]
-
-
-def open_raster_info(raster: str | Path) -> dict[str, object]:
-    """Lightweight metadata probe useful for diagnostics and demo READMEs."""
-    with rasterio.open(str(raster)) as src:
-        return {
-            "crs": str(src.crs),
-            "shape": (src.height, src.width),
-            "dtype": str(src.dtypes[0]),
-            "nodata": src.nodata,
-            "bounds": tuple(src.bounds),
-            "transform_px_m": (abs(src.transform.a), abs(src.transform.e)),
-        }

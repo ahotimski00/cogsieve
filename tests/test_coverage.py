@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import geopandas as gpd
 import pytest
+from shapely.geometry import box
 
 from cogsieve import CoverageScreen, class_coverage, run_screens
+from cogsieve.coverage import cache_key, polygon_hash
 
 
 def test_full_class_1_is_100_percent(categorical_raster, polygons):
@@ -89,3 +92,47 @@ def test_pipeline_chains_screens_and_caches(categorical_raster, polygons, tmp_pa
     # (max is 'all_four' at 25%).
     assert results[1].metrics["kept"] == 3
     assert list(tmp_path.glob("*.parquet"))
+
+
+def test_nodata_excluded_from_denominator(raster_with_nodata):
+    """A polygon that is 50% nodata reports fractions normalized over valid cells."""
+    poly = gpd.GeoDataFrame({"name": ["whole"]}, geometry=[box(0, 0, 10, 10)], crs="EPSG:3857")
+    screen = CoverageScreen(
+        name="nd",
+        raster=raster_with_nodata,
+        pass_classes={1: "a", 2: "b"},
+        min_coverage=0.5,
+    )
+    out = class_coverage(poly, screen)
+    row = out.iloc[0]
+    # 25% class 1 + 25% class 2 of total area, but nodata (the other 50%) is
+    # dropped from the denominator, so each valid class is 0.5, not 0.25.
+    assert row["nd_a_frac"] == pytest.approx(0.5, abs=1e-6)
+    assert row["nd_b_frac"] == pytest.approx(0.5, abs=1e-6)
+    assert row["nd_pass_frac"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_cache_key_distinguishes_invert():
+    """A screen and its inverted twin must not share a cache key (regression)."""
+    common = dict(name="s", raster="r.tif", pass_classes={1: "a"}, min_coverage=0.5)
+    std = CoverageScreen(**common)
+    inv = CoverageScreen(**common, invert=True)
+    assert cache_key(std, "abc") != cache_key(inv, "abc")
+
+
+def test_cache_key_distinguishes_pass_vs_track():
+    """Moving a class from pass to track changes the result, so the key must differ."""
+    ph = "abc"
+    as_pass = CoverageScreen(name="s", raster="r.tif", pass_classes={1: "a", 2: "b"})
+    split = CoverageScreen(name="s", raster="r.tif", pass_classes={1: "a"}, track_classes={2: "b"})
+    assert cache_key(as_pass, ph) != cache_key(split, ph)
+
+
+def test_polygon_hash_distinguishes_same_count_and_bounds():
+    """Two polygon sets sharing count and total_bounds must not collide."""
+    a = gpd.GeoDataFrame(geometry=[box(0, 0, 1, 1), box(9, 9, 10, 10)], crs="EPSG:3857")
+    # Same count, same total_bounds (0,0,10,10), different geometries.
+    b = gpd.GeoDataFrame(geometry=[box(0, 0, 2, 2), box(8, 8, 10, 10)], crs="EPSG:3857")
+    assert a.total_bounds.tolist() == b.total_bounds.tolist()
+    assert len(a) == len(b)
+    assert polygon_hash(a) != polygon_hash(b)

@@ -87,11 +87,6 @@ def pc_subscription_key() -> str | None:
     return os.environ.get("PC_SDK_SUBSCRIPTION_KEY")
 
 
-def describe_lcmap_classes() -> dict[int, str]:
-    """Public copy of the LCMAP class legend, for demo configs to consume."""
-    return dict(LCMAP_CLASS_NAMES)
-
-
 # ---------------------------------------------------------------------------
 # Impact Observatory 10m Annual LULC v2 (io-lulc-annual-v02)
 # ---------------------------------------------------------------------------
@@ -150,11 +145,6 @@ def io_lulc_asset_urls(
     return [item.assets["data"].href for item in items]
 
 
-def describe_io_lulc_classes() -> dict[int, str]:
-    """Public copy of the IO LULC v2 class legend."""
-    return dict(IO_LULC_CLASS_NAMES)
-
-
 # ---------------------------------------------------------------------------
 # MTBS: Monitoring Trends in Burn Severity (CONUS, annual 1984-2018)
 # ---------------------------------------------------------------------------
@@ -209,8 +199,3 @@ def mtbs_asset_url(
             f"Years available: {years_available[0]}-{years_available[-1]}."
         )
     return items[0].assets[MTBS_ASSET_KEY].href
-
-
-def describe_mtbs_classes() -> dict[int, str]:
-    """Public copy of the MTBS class legend."""
-    return dict(MTBS_CLASS_NAMES)

@@ -29,6 +29,8 @@ results = run_screens(parcels_gdf, screens, cache_dir=".cache/solar")
 suitable = results[-1].gdf
 ```
 
+The snippet is illustrative: `parcels_gdf` is your own GeoDataFrame and the raster URLs are placeholders. The [demos](#demos) are wired end to end on real public data and runnable as written; for Planetary Computer rasters (LCMAP, IO LULC, MTBS) use the asset-resolution helpers in [src/cogsieve/io.py](src/cogsieve/io.py) rather than hand-written URLs.
+
 ## What it does
 
 Given a GeoDataFrame of polygons and a categorical raster, compute the **exact fractional coverage** of each raster class per polygon (sub-pixel accurate, no rasterization artifacts), then filter polygons by a per-class threshold. Chain multiple screens to build a funnel.
@@ -58,10 +60,10 @@ class CoverageScreen:
     track_classes: dict[int, str] = field(default_factory=dict)
     min_coverage: float = 0.5
     invert: bool = False
-    nodata_as_zero: bool = True
 ```
 
 - `pass_classes` contribute to the threshold; `track_classes` are reported but not counted.
+- Coverage is measured over each polygon's valid (non-nodata) raster area; a polygon entirely over nodata gets a `pass_frac` of 0.
 - `invert=True` flips the threshold direction (keep polygons BELOW coverage), enabling "find low-canopy blocks" without a separate code path.
 - The pipeline caches each stage's output to GeoParquet, content-addressed by polygon hash + screen params, so re-runs replay from cache.
 
@@ -73,7 +75,7 @@ Three demos, all wired end to end on public data, all using the same primitive w
 
 | Demo | AOI | Question | Screens | Scale & time |
 |---|---|---|---|---|
-| [Solar siting](demos/solar_siting/) | San Diego County | Where can we site utility-scale solar without paving prime farmland? | LCMAP buildable + 3DEP-derived low slope (inverted-SSURGO farmland screen is planned) | 25,000 parcels in 12 s (2 screens) |
+| [Solar siting](demos/solar_siting/) | San Diego County | Where can we site utility-scale solar on buildable, low-slope land? | LCMAP buildable + 3DEP-derived low slope (an inverted-SSURGO prime-farmland screen is planned but not yet implemented) | 25,000 parcels in 12 s (2 screens) |
 | [Tree equity](demos/tree_equity/) | LA County | Which urban blocks are below the canopy threshold and need planting? | IO LULC v2 low canopy (inverted) + urban land-cover context | 6,591 block groups in 52 s (2 screens) |
 | [Wildfire WUI](demos/wildfire_wui/) | San Diego County (2007 Witch Fire) | Which WUI parcels sit on a recent burn footprint? | MTBS burn severity (LANDFIRE fuels optional, manual download) | 25,000 parcels in 12 s (MTBS only) |
 
@@ -94,7 +96,7 @@ Tests are hermetic: a synthetic 4-quadrant raster fixture in `tests/conftest.py`
 
 ## Benchmark
 
-Real numbers from the [solar siting demo](demos/solar_siting/) against San Diego County:
+Single-run timings from the [solar siting demo](demos/solar_siting/) against San Diego County (one machine, hardware not yet pinned; see conditions below):
 
 | Stage | Input | Time |
 |---|---|---|
@@ -146,9 +148,12 @@ Same machine and library versions as the [Benchmark](#benchmark) conditions abov
 The benchmark script is at [scripts/bench_rasterstats.py](scripts/bench_rasterstats.py); reproduce with:
 
 ```bash
-pip install -e ".[bench]"   # pulls in rasterstats, which is not a core dependency
+pip install -e ".[bench,demos]"            # rasterstats is not a core dependency
+python scripts/fetch_san_diego_parcels.py --limit 25000   # writes data/sd_parcels_25k.parquet (gitignored)
 python scripts/bench_rasterstats.py --parcels data/sd_parcels_25k.parquet
 ```
+
+The parcel file is not committed (it lives under the gitignored `data/`), so the fetch step is required on a fresh clone.
 
 ## Interactive demo
 

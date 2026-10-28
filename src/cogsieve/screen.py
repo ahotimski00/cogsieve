@@ -20,7 +20,11 @@ class CoverageScreen:
         min_coverage: fraction in [0, 1] of polygon area that must be in pass_classes.
         invert: if True, keep polygons whose pass_classes coverage is BELOW min_coverage
             (used for "find parcels with LOW canopy" style queries).
-        nodata_as_zero: treat raster nodata as a 0-coverage class rather than dropping the polygon.
+
+    Coverage fractions are computed over the polygon's *valid* (non-nodata) raster
+    area: exactextract drops nodata pixels, so a polygon half-covered by nodata is
+    scored against the half that has data, and a polygon entirely over nodata gets a
+    pass_frac of 0.0.
     """
 
     name: str
@@ -29,7 +33,6 @@ class CoverageScreen:
     track_classes: dict[int, str] = field(default_factory=dict)
     min_coverage: float = 0.5
     invert: bool = False
-    nodata_as_zero: bool = True
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.min_coverage <= 1.0:

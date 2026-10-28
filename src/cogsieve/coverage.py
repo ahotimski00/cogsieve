@@ -69,18 +69,35 @@ def class_coverage(
 
 
 def cache_key(screen: CoverageScreen, polygon_hash: str) -> str:
-    """Deterministic cache key for a screen against a specific polygon set."""
-    classes = "-".join(str(c) for c in sorted(screen.all_classes))
-    return f"{screen.name}__{polygon_hash}__cls{classes}__thr{screen.min_coverage}"
+    """Deterministic cache key for a screen against a specific polygon set.
+
+    Every input that changes the cached output is part of the key: the pass and
+    track class sets are kept separate (they produce different columns and a
+    different threshold), the threshold itself, and `invert` (an inverted screen
+    yields the opposite keep_column for the same classes and threshold, so it must
+    not share a cache entry with its non-inverted twin).
+    """
+    pass_cls = "-".join(str(c) for c in sorted(screen.pass_classes))
+    track_cls = "-".join(str(c) for c in sorted(screen.track_classes)) or "none"
+    direction = "inv" if screen.invert else "std"
+    return (
+        f"{screen.name}__{polygon_hash}"
+        f"__pass{pass_cls}__trk{track_cls}__thr{screen.min_coverage}__{direction}"
+    )
 
 
 def polygon_hash(polygons: gpd.GeoDataFrame) -> str:
-    """Stable short hash of polygon geometries + count, for cache invalidation."""
+    """Stable short hash of the polygon geometries themselves, for cache invalidation.
+
+    Hashes the WKB of every geometry plus the count, so two polygon sets that happen
+    to share a bounding box and count but differ in shape get distinct keys. Order
+    matters: reordering the rows is treated as a different set and recomputed.
+    """
     import hashlib
 
     h = hashlib.sha1()
     h.update(str(len(polygons)).encode())
-    h.update(polygons.total_bounds.tobytes())
+    h.update(b"".join(polygons.geometry.to_wkb()))
     return h.hexdigest()[:12]
 
 

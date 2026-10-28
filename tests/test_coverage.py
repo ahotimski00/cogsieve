@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import geopandas as gpd
 import pytest
+from shapely.geometry import box
 
 from cogsieve import CoverageScreen, class_coverage, run_screens
+from cogsieve.coverage import cache_key, polygon_hash
 
 
 def test_full_class_1_is_100_percent(categorical_raster, polygons):
@@ -89,3 +92,21 @@ def test_pipeline_chains_screens_and_caches(categorical_raster, polygons, tmp_pa
     # (max is 'all_four' at 25%).
     assert results[1].metrics["kept"] == 3
     assert list(tmp_path.glob("*.parquet"))
+
+
+def test_polygon_hash_distinguishes_same_bbox_different_shape():
+    """Two sets sharing a bounding box and count but differing in shape must not collide."""
+    a = gpd.GeoDataFrame(geometry=[box(0, 0, 10, 10), box(0, 0, 1, 1)], crs="EPSG:3857")
+    b = gpd.GeoDataFrame(geometry=[box(0, 0, 10, 10), box(9, 9, 10, 10)], crs="EPSG:3857")
+    assert a.total_bounds.tolist() == b.total_bounds.tolist()
+    assert len(a) == len(b)
+    assert polygon_hash(a) != polygon_hash(b)
+
+
+def test_cache_key_separates_inverted_screen_from_its_twin(categorical_raster):
+    """An inverted screen and its non-inverted twin must get different cache keys."""
+    common = dict(name="quad", raster=categorical_raster, pass_classes={1: "tl"}, min_coverage=0.5)
+    std = CoverageScreen(**common)
+    inv = CoverageScreen(**common, invert=True)
+    ph = "deadbeef0000"
+    assert cache_key(std, ph) != cache_key(inv, ph)

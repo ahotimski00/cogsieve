@@ -9,7 +9,7 @@ description = "Filter polygons by fractional coverage of categorical raster clas
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Alex Hotimski" }]
+authors = [{ name = "Al Hotimski" }]
 keywords = ["geospatial", "raster", "zonal-statistics", "cog", "stac"]
 classifiers = [
     "License :: OSI Approved :: MIT License",

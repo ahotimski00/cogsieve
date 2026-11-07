@@ -21,10 +21,10 @@ class CoverageScreen:
         invert: if True, keep polygons whose pass_classes coverage is BELOW min_coverage
             (used for "find parcels with LOW canopy" style queries).
 
-    Coverage fractions are computed over the polygon's *valid* (non-nodata) raster
-    area: exactextract drops nodata pixels, so a polygon half-covered by nodata is
-    scored against the half that has data, and a polygon entirely over nodata gets a
-    pass_frac of 0.0.
+    Note on nodata: coverage fractions are computed over the raster's *valid*
+    (non-nodata) cells only; nodata cells are excluded from the denominator (this
+    is exactextract's `frac` behavior). A polygon that falls entirely on nodata
+    reports 0.0 for every class.
     """
 
     name: str

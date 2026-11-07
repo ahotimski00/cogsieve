@@ -8,18 +8,23 @@ Sieve polygons by fractional class coverage of categorical rasters, read directl
 **Live demo:** [cogsieve.streamlit.app](https://cogsieve-vir5swvkd2a5fypnpyqlnn.streamlit.app/) - one interactive tab per demo, with threshold sliders that re-filter cached coverage fractions in milliseconds. Details under [Interactive demo](#interactive-demo).
 
 ```python
-from cogsieve import CoverageScreen, run_screens
+from cogsieve import CoverageScreen, run_screens, lcmap_asset_url
+
+# Resolve a signed LCMAP COG URL for the AOI (San Diego County, 2021).
+lcmap_url = lcmap_asset_url(year=2021, bbox=(-117.6, 32.5, -116.1, 33.5))
 
 screens = [
     CoverageScreen(
-        name="nlcd_buildable",
-        raster="https://example.com/nlcd_2021_conus.tif",
-        pass_classes={71: "grassland", 81: "pasture", 82: "cropland"},
-        min_coverage=0.70,
+        name="lcmap_buildable",
+        raster=lcmap_url,
+        # LCMAP classes: 3 = grass/shrub, 8 = barren. See cogsieve.LCMAP_CLASS_NAMES.
+        pass_classes={3: "grass_shrub", 8: "barren"},
+        min_coverage=0.60,
     ),
     CoverageScreen(
         name="slope_low",
-        raster="https://example.com/usgs_3dep_slope_class_conus.tif",
+        # Slope-class COG built once from 3DEP; see scripts/build_slope_cog.py.
+        raster="data/san_diego_slope_classes.tif",
         pass_classes={1: "0_to_2pct", 2: "2_to_5pct"},
         min_coverage=0.80,
     ),
@@ -29,7 +34,7 @@ results = run_screens(parcels_gdf, screens, cache_dir=".cache/solar")
 suitable = results[-1].gdf
 ```
 
-The snippet is illustrative: `parcels_gdf` is your own GeoDataFrame and the raster URLs are placeholders. The [demos](#demos) are wired end to end on real public data and runnable as written; for Planetary Computer rasters (LCMAP, IO LULC, MTBS) use the asset-resolution helpers in [src/cogsieve/io.py](src/cogsieve/io.py) rather than hand-written URLs.
+The snippet is illustrative: `parcels_gdf` is your own GeoDataFrame. The [demos](#demos) are wired end to end on real public data and runnable as written; for Planetary Computer rasters (LCMAP, IO LULC, MTBS) use the asset-resolution helpers in [src/cogsieve/io.py](src/cogsieve/io.py) rather than hand-written URLs.
 
 ## What it does
 
@@ -125,10 +130,10 @@ cogsieve gets its speed from three design choices, each of which removes a categ
 The textbook zonal-stats workflow rasterizes the raster into vector polygons, then intersects those vectors with the input polygons, then sums geodesic area per fragment. That introduces edge artifacts (pixels half-inside a polygon get either fully counted or fully discarded depending on the snapping rule) and produces O(input_polygons x intersecting_pixels) intermediate vector features. `exactextract` computes each pixel's fractional intersection with each polygon analytically in C++, with no vectorization step. `exactextract` is the C++ implementation of this algorithm (Daniel Baston, https://github.com/isciences/exactextract). For a measured comparison on this project's data, see the [head-to-head against rasterstats](#head-to-head-against-rasterstats) below.
 
 **2. Cloud-Optimized GeoTIFF (COG) windowed reads instead of full-scene downloads.**
-A COG is laid out in internal tiles plus an overview pyramid, and HTTP servers that support range requests can serve individual tiles without serving the whole file. `rasterio` (via GDAL's `/vsicurl/` driver) issues range requests for just the tiles that intersect each polygon's bounding box. For the solar demo, that means screening 25,000 parcels against the CONUS-wide LCMAP raster (which is multiple GB) without downloading the scene: only the COG tiles intersecting each parcel's bounding box are fetched, not the full multi-GB raster.
+A COG is laid out in internal tiles plus an overview pyramid, and HTTP servers that support range requests can serve individual tiles without serving the whole file. `rasterio` (via GDAL's `/vsicurl/` driver) issues range requests for just the tiles that intersect each polygon's bounding box. For the solar demo, that means screening 25,000 parcels against the multi-GB CONUS-wide LCMAP raster while fetching only the tiles those parcels touch.
 
 **3. Funnel pipeline with content-addressed caching.**
-The pipeline drops failing polygons between stages, so each successive screen only sees the survivors. In the solar demo, the slope screen runs on 768 polygons rather than 25,000 because LCMAP already filtered to 768 buildable parcels. The cache writes each stage's output to a GeoParquet keyed by `(polygon hash, screen name, classes, threshold)`, so re-running the same inputs replays from cache. The funnel is automatic: `run_screens` drops failing polygons between stages, with no configuration.
+`run_screens` drops failing polygons between stages automatically, so each successive screen only sees the survivors. In the solar demo, the slope screen runs on 768 polygons rather than 25,000 because LCMAP already filtered to 768 buildable parcels. The cache writes each stage's output to a GeoParquet keyed by `(polygon geometry hash, screen name, pass/track classes, threshold, invert)`, so re-running the same inputs replays from cache.
 
 The numbers above (12 s for 25k parcels through two screens) reflect all three together.
 
@@ -148,7 +153,7 @@ Same machine and library versions as the [Benchmark](#benchmark) conditions abov
 The benchmark script is at [scripts/bench_rasterstats.py](scripts/bench_rasterstats.py); reproduce with:
 
 ```bash
-pip install -e ".[bench,demos]"            # rasterstats is not a core dependency
+pip install -e ".[bench,demos]"   # rasterstats + the STAC deps lcmap_asset_url needs
 python scripts/fetch_san_diego_parcels.py --limit 25000   # writes data/sd_parcels_25k.parquet (gitignored)
 python scripts/bench_rasterstats.py --parcels data/sd_parcels_25k.parquet
 ```

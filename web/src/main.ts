@@ -1,7 +1,7 @@
 import "./style.css";
 import { type Cutoff, type Scores, type Sifted, BINS, PASSED, TOO_SMALL, column, histogram, sift } from "./filter";
 import { type Parcels, ParcelMap } from "./map";
-import { type Screen, type View, PLACES, SIZES, VIEWS } from "./views";
+import { type Screen, type View, SIZES, VIEWS } from "./views";
 
 const $ = <T extends HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
 const num = (n: number): string => Math.round(n).toLocaleString("en-US");
@@ -125,8 +125,6 @@ function queue(): void {
   requestAnimationFrame(update);
 }
 
-const place = (id: number): string => PLACES[scores.place[id]] ?? scores.place[id];
-
 function drawLargest(): void {
   const top: number[] = [];
   for (let i = 0; i < now.status.length; i++) {
@@ -137,7 +135,7 @@ function drawLargest(): void {
     top.length = Math.min(top.length, 5);
   }
   $("#largest").innerHTML = top.length
-    ? top.map((i) => `<li><button type="button" data-parcel="${i}"><span>${place(i)}, ${scores.apn[i]}</span><span>${num(scores.acres[i] / 100)} acres</span></button></li>`).join("")
+    ? top.map((i) => `<li><button type="button" data-parcel="${i}"><span>${scores.place[i]}, ${scores.apn[i]}</span><span>${num(scores.acres[i] / 100)} acres</span></button></li>`).join("")
     : `<li class="empty">Nothing passes. Lower a cutoff or pick a smaller size.</li>`;
 }
 
@@ -167,7 +165,7 @@ function drawCard(): void {
   const id = picked;
   card.innerHTML = `
     <button type="button" id="close" aria-label="Close parcel details">&times;</button>
-    <h2>${num(scores.acres[id] / 100)} acres, ${place(id)}</h2>
+    <h2>${num(scores.acres[id] / 100)} acres, ${scores.place[id]}</h2>
     <p class="hint">Parcel ${scores.apn[id]}</p>
     <p class="${now.status[id] === PASSED ? "yes" : "no"}">${verdict(id)}</p>
     ${view.screens.map((s) => shares(id, s)).join("")}`;

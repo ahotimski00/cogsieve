@@ -31,7 +31,7 @@ SERVICE = (
     "/SanGIS_Parcels/FeatureServer/0"
 )
 PAGE_SIZE = 2000
-KEEP_FIELDS = ["APN", "PARCELID", "SITUS_JURI", "SITUS_STRE"]
+KEEP_FIELDS = ["APN", "PARCELID", "SITUS_JURI", "SITUS_STRE", "SITUS_COMM"]
 
 app = typer.Typer(add_completion=False)
 console = Console()

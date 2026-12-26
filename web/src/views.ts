@@ -114,11 +114,3 @@ export const VIEWS: View[] = [
 ];
 
 export const SIZES = [10, 20, 40];
-
-/** SanGIS jurisdiction codes. */
-export const PLACES: Record<string, string> = {
-  CB: "Carlsbad", CN: "Unincorporated county", CO: "Coronado", CV: "Chula Vista", DM: "Del Mar",
-  EC: "El Cajon", EN: "Encinitas", ES: "Escondido", IB: "Imperial Beach", LG: "Lemon Grove", LM: "La Mesa",
-  NC: "National City", OC: "Oceanside", PW: "Poway", SD: "San Diego", SM: "San Marcos", SO: "Solana Beach",
-  ST: "Santee", VS: "Vista",
-};

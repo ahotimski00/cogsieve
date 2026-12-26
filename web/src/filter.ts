@@ -4,6 +4,7 @@
 /** Columns from scores.json. Shares are tenths of a percent and acres are hundredths, both rounded down. */
 export interface Scores {
   apn: string[];
+  /** City, or the community for parcels outside one. */
   place: string[];
   acres: number[];
   [column: string]: string[] | number[];

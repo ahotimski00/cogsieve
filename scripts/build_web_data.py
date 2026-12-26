@@ -58,12 +58,20 @@ COUNTY_URL = (
     "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2023/State_County/MapServer/11/query"
 )
 
+# SanGIS jurisdiction codes. CN, the unincorporated county, is handled in place_names().
+CITIES = {
+    "CB": "Carlsbad", "CO": "Coronado", "CV": "Chula Vista", "DM": "Del Mar", "EC": "El Cajon",
+    "EN": "Encinitas", "ES": "Escondido", "IB": "Imperial Beach", "LG": "Lemon Grove", "LM": "La Mesa",
+    "NC": "National City", "OC": "Oceanside", "PW": "Poway", "SD": "San Diego", "SM": "San Marcos",
+    "SO": "Solana Beach", "ST": "Santee", "VS": "Vista",
+}  # fmt: skip
+
 app = typer.Typer(add_completion=False)
 
 
 def load_parcels() -> gpd.GeoDataFrame:
     """Read parcels, fix geometry, merge records that share a shape, keep MIN_ACRES and up."""
-    raw = gpd.read_parquet(PARCELS)[["APN", "SITUS_JURI", "geometry"]].sort_values("APN")
+    raw = gpd.read_parquet(PARCELS)[["APN", "SITUS_JURI", "SITUS_COMM", "geometry"]].sort_values("APN")
     # Parcel numbers from 760 up are leases and similar interests, many of them drawn over
     # government land whose own parcel is tax-exempt (Camp Pendleton, for one). Drop them.
     fetched = len(raw)
@@ -201,6 +209,17 @@ def county_outline() -> dict:
     return outline
 
 
+def place_names(parcels: pd.DataFrame) -> pd.Series:
+    """City for parcels inside one, otherwise the community in the county's address records.
+
+    A parcel outside city limits can still have a city's name in its address, so those say "Near".
+    """
+    community = parcels["SITUS_COMM"].fillna("").str.strip().str.title()
+    outside = community.where(~community.isin(CITIES.values()), "Near " + community)
+    outside = outside.replace("", "San Diego County")
+    return parcels["SITUS_JURI"].map(CITIES).fillna(outside)
+
+
 def permille(share: pd.Series) -> list[int]:
     """Shares as whole tenths of a percent, rounded down so `>=` gives the same answer as in Python."""
     return np.floor(share.to_numpy() * 1000 + 1e-9).astype(int).tolist()
@@ -254,7 +273,7 @@ def export() -> None:
     ]
     table = {
         "apn": parcels["APN"].tolist(),
-        "place": parcels["SITUS_JURI"].fillna("").tolist(),
+        "place": place_names(parcels).tolist(),
         "acres": np.floor(parcels["acres"] * 100).astype(int).tolist(),
         **{
             f"{group}_{c}": permille(parcels[f"{group}_{c}_frac"])

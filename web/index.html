@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cogsieve: sift 13,712 parcels by land cover, slope and fire</title>
+    <meta name="description" content="Move a cutoff and watch San Diego County parcels drop out. A live demo of cogsieve, a Python library that scores polygons by raster coverage." />
+    <meta name="author" content="Al Hotimski" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 2h14L10 9v5l-4-2V9z' fill='%235b2a9d'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="app">
+      <section id="panel" aria-label="Filters and results">
+        <p id="loading" role="status">Loading parcels</p>
+      </section>
+      <section id="stage" aria-label="Map">
+        <div id="map"></div>
+        <ul id="legend" aria-label="Map colors"></ul>
+        <aside id="card" aria-live="polite" hidden></aside>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

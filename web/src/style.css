@@ -1,0 +1,103 @@
+:root {
+  --ink: #221a33;
+  --soft: #5f5870;
+  --paper: #ffffff;
+  --ground: #f1f1f5;
+  --rule: #dcd9e4;
+  --pass: #5b2a9d;
+  --near: #b79be0;
+  --faint: #8d8998;
+  font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--pass); }
+:focus-visible { outline: 3px solid var(--pass); outline-offset: 2px; }
+
+#app { display: grid; grid-template-columns: 25rem 1fr; height: 100dvh; }
+#panel { overflow-y: auto; padding: 1.25rem 1.5rem 2rem; background: var(--paper); border-right: 1px solid var(--rule); }
+#stage { position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; background: var(--ground); }
+
+.brand { display: flex; justify-content: space-between; margin-bottom: 0.9rem; font-size: 0.9rem; }
+h1 { margin: 1.1rem 0 0.4rem; font-size: 1.6rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+h2 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; }
+header p:last-child { color: var(--soft); }
+.hint { color: var(--soft); font-size: 0.875rem; }
+
+.switch { display: flex; border: 1px solid var(--faint); border-radius: 6px; overflow: hidden; }
+.switch button { flex: 1; padding: 0.45rem 0.75rem; border: 0; background: none; white-space: nowrap; }
+.switch button + button { border-left: 1px solid var(--faint); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.switch button:focus-visible { outline-offset: -4px; }
+.switch button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+.switch.small button { padding: 0.3rem 0.6rem; font-size: 0.875rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1.4rem; font-size: 0.9375rem; }
+
+.result { margin: 1.2rem 0 0.9rem; min-height: 3.6em; }
+.result strong { display: block; font-size: 2.6rem; line-height: 1; font-weight: 600; color: var(--pass); font-variant-numeric: tabular-nums; }
+.funnel li { display: grid; grid-template-columns: 1fr auto; padding: 0.3rem 0; font-size: 0.9375rem; }
+.count { font-variant-numeric: tabular-nums; font-weight: 600; }
+.track { grid-column: 1 / -1; position: relative; height: 12px; margin-top: 0.15rem; }
+.track i { position: absolute; inset: 0 auto 0 0; transition: width 0.12s linear; }
+.before { background: #e6e1ef; }
+.after { background: var(--near); }
+.funnel li:last-child .after { background: var(--pass); }
+
+.screen { margin-top: 1.4rem; }
+.screen label { font-weight: 600; }
+.screen output { color: var(--pass); font-variant-numeric: tabular-nums; }
+/* The thumb is 20px wide, so its center travels from 10px to 10px short of the far edge. */
+.hist { display: block; width: calc(100% - 20px); height: 44px; margin: 0.4rem 10px 0; border-bottom: 1px solid var(--faint); }
+.hist .out { fill: #cfccd8; }
+.hist .in { fill: var(--pass); }
+input[type="range"] { appearance: none; display: block; width: 100%; height: 28px; margin: -4px 0 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--rule); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 1px var(--pass); }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 1px var(--pass); }
+
+#largest button { display: flex; justify-content: space-between; width: 100%; padding: 0.4rem 0; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#largest button:hover { color: var(--pass); }
+.empty { color: var(--soft); }
+details { margin-top: 1.5rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--soft); }
+
+#legend, #card { position: absolute; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+#legend { left: 0.75rem; bottom: 0.75rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; }
+#legend li { display: flex; align-items: center; gap: 0.5rem; }
+#legend i { width: 14px; height: 14px; border: 1.5px solid var(--faint); }
+#legend .passed { background: var(--pass); border-color: var(--pass); }
+#legend .near { background: var(--near); border-color: var(--near); }
+
+#card { top: 0.75rem; right: 3.5rem; width: 18.5rem; max-height: calc(100% - 1.5rem); overflow-y: auto; padding: 0.9rem 1rem 1rem; }
+#card h2 { margin: 0; padding-right: 2rem; }
+#card h3 { margin: 0.8rem 0 0.2rem; font-size: 0.875rem; font-weight: 600; }
+#card .yes, #card .no { margin-top: 0.5rem; font-size: 0.9375rem; }
+#card .yes { color: var(--pass); font-weight: 600; }
+#close { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.25rem; height: 2.25rem; border: 0; background: none; font-size: 1.4rem; line-height: 1; }
+#card dl div { display: grid; grid-template-columns: 1fr auto; padding: 0.15rem 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+#card dl i { grid-column: 1 / -1; height: 5px; min-width: 2px; background: #b9b5c4; }
+#card .good i { background: var(--pass); }
+
+.town { font: 600 0.75rem/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #4a4359; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; pointer-events: none; }
+
+@media (max-width: 760px) {
+  #app { grid-template: 46dvh 1fr / 1fr; }
+  #stage { grid-row: 1; }
+  #panel { grid-row: 2; border-right: 0; border-top: 1px solid var(--rule); padding: 1rem 1rem 2rem; }
+  #legend { padding: 0.35rem 0.6rem; font-size: 0.8125rem; }
+  /* Over the panel, so the parcel it describes stays visible on the map. */
+  #card { position: fixed; z-index: 2; inset: auto 0 0; width: auto; max-height: 54dvh; border-width: 1px 0 0; border-radius: 0; }
+  #close { width: 44px; height: 44px; }
+  .switch button { min-height: 44px; }
+  input[type="range"] { height: 44px; margin-top: -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track i { transition: none; }
+}

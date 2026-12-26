@@ -3,9 +3,8 @@
 Sieve polygons by fractional class coverage of categorical rasters, read directly from Cloud-Optimized GeoTIFFs over HTTP.
 
 [![ci](https://github.com/ahotimski00/cogsieve/actions/workflows/ci.yml/badge.svg)](https://github.com/ahotimski00/cogsieve/actions/workflows/ci.yml)
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://cogsieve-vir5swvkd2a5fypnpyqlnn.streamlit.app/)
 
-**Live demo:** [cogsieve.streamlit.app](https://cogsieve-vir5swvkd2a5fypnpyqlnn.streamlit.app/) - one interactive tab per demo, with threshold sliders that re-filter cached coverage fractions in milliseconds. Details under [Interactive demo](#interactive-demo).
+**Live demo:** [ahotimski00.github.io/cogsieve](https://ahotimski00.github.io/cogsieve/) - move a cutoff and watch 13,712 San Diego County parcels drop out by land cover, slope and burn severity. Details under [Interactive demo](#interactive-demo).
 
 ```python
 from cogsieve import CoverageScreen, run_screens, lcmap_asset_url
@@ -162,7 +161,26 @@ The parcel file is not committed (it lives under the gitignored `data/`), so the
 
 ## Interactive demo
 
-Deployed at [cogsieve.streamlit.app](https://cogsieve-vir5swvkd2a5fypnpyqlnn.streamlit.app/) - one tab per demo (see the table above for AOIs and scale). The expensive raster reads were done once and cached; each slider move only recomputes the boolean `pass_frac >= threshold`, so re-filtering is immediate.
+[ahotimski00.github.io/cogsieve](https://ahotimski00.github.io/cogsieve/) is a static page (Vite, TypeScript, MapLibre GL). `scripts/build_web_data.py` scores every taxable San Diego County parcel of 10 acres or more on every raster, once. The browser only compares those scores with the cutoffs, and `web/test/` checks its counts and parcel lists against the Python results.
+
+```bash
+# 1. Parcels (about 1 minute) and a county-wide slope raster (about 10 minutes)
+python scripts/fetch_san_diego_parcels.py --where "Shape__Area>=56600 AND TAXSTAT='T'" \
+    --out data/sd_parcels_10ac_taxable.parquet
+python scripts/build_slope_cog.py --bbox -117.62 32.52 -116.06 33.52 \
+    --out data/san_diego_county_slope_classes.tif
+
+# 2. Scores, then the files the page loads
+for layer in lcmap slope fire; do python scripts/build_web_data.py score $layer; done
+python scripts/build_web_data.py export
+
+# 3. The page
+cd web && npm install && npm test && npm run dev
+```
+
+### Streamlit version
+
+An earlier version with all three demos is deployed at [cogsieve.streamlit.app](https://cogsieve-vir5swvkd2a5fypnpyqlnn.streamlit.app/) - one tab per demo (see the table above for AOIs and scale). The expensive raster reads were done once and cached; each slider move only recomputes the boolean `pass_frac >= threshold`, so re-filtering is immediate.
 
 Run locally:
 

@@ -1,0 +1,401 @@
+[
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 80,
+   "slope": 90
+  },
+  "counts": [
+   13712,
+   9752,
+   604
+  ],
+  "apnSha1": "762a43151faf5b57f7dbfb38baec2aa853d66772"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 60,
+   "slope": 80
+  },
+  "counts": [
+   13712,
+   10787,
+   746
+  ],
+  "apnSha1": "84921705fc475600993e111691f3e8d116f575c4"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 40,
+   "slope": 60
+  },
+  "counts": [
+   13712,
+   11461,
+   1062
+  ],
+  "apnSha1": "1392e2e499a21c7d0ba309ad890307301b387166"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 73,
+   "slope": 37
+  },
+  "counts": [
+   13712,
+   10195,
+   1259
+  ],
+  "apnSha1": "6892c6ab12c8d5563ff8f43853433a31fc855482"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 100,
+   "slope": 100
+  },
+  "counts": [
+   13712,
+   4147,
+   133
+  ],
+  "apnSha1": "53b525df942c61384f2dccd1a401a079d30e6fc7"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "lcmap": 0,
+   "slope": 0
+  },
+  "counts": [
+   13712,
+   13712,
+   13712
+  ],
+  "apnSha1": "05d362af9c18145f082696a9a8c087f9c5c32c34"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "fire": 50
+  },
+  "counts": [
+   13712,
+   786
+  ],
+  "apnSha1": "e38414cd0ffbd8ecf4081eb879abe1a1d73468b5"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "fire": 10
+  },
+  "counts": [
+   13712,
+   1758
+  ],
+  "apnSha1": "80c253ad247867dbbe9ee7ea79be3660a42f7dfa"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "fire": 1
+  },
+  "counts": [
+   13712,
+   2270
+  ],
+  "apnSha1": "2e63c8169db5c04527ccd4ec98f18342e606a1ac"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "fire": 33
+  },
+  "counts": [
+   13712,
+   1124
+  ],
+  "apnSha1": "36318a61dc98179721aa6f23fb28af3bc4b5c369"
+ },
+ {
+  "minAcres": 10,
+  "cutoffs": {
+   "fire": 100
+  },
+  "counts": [
+   13712,
+   16
+  ],
+  "apnSha1": "7159db5dc9039bc8956208b4ba3d3f290c370090"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 80,
+   "slope": 90
+  },
+  "counts": [
+   7400,
+   5680,
+   343
+  ],
+  "apnSha1": "ec34bee2c4eda18d843ad2117f9ccbe5119a9478"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 60,
+   "slope": 80
+  },
+  "counts": [
+   7400,
+   6235,
+   420
+  ],
+  "apnSha1": "87d0396009220adb2e7100827eeb83df0a95be45"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 40,
+   "slope": 60
+  },
+  "counts": [
+   7400,
+   6549,
+   591
+  ],
+  "apnSha1": "150148ccde8331ae099c2ea81bf6554705edac9f"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 73,
+   "slope": 37
+  },
+  "counts": [
+   7400,
+   5922,
+   727
+  ],
+  "apnSha1": "a70292345e688376a0f44925c77996292578f331"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 100,
+   "slope": 100
+  },
+  "counts": [
+   7400,
+   2191,
+   39
+  ],
+  "apnSha1": "d547afa94672feac0d4b736aeeaee553fe16fd90"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "lcmap": 0,
+   "slope": 0
+  },
+  "counts": [
+   7400,
+   7400,
+   7400
+  ],
+  "apnSha1": "0e089640844de9254499ff24e7ad60c288de68af"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "fire": 50
+  },
+  "counts": [
+   7400,
+   515
+  ],
+  "apnSha1": "57556ba56fc45aa2c41a7ebf3c532b986db2ba96"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "fire": 10
+  },
+  "counts": [
+   7400,
+   1084
+  ],
+  "apnSha1": "fa7fd04fbfc118288df42a99dfa0fcbea0e6948b"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "fire": 1
+  },
+  "counts": [
+   7400,
+   1375
+  ],
+  "apnSha1": "ff34d4896447e15c2f29b6b9353b98b009cff9cc"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "fire": 33
+  },
+  "counts": [
+   7400,
+   706
+  ],
+  "apnSha1": "087e046feadead45a91d9d34d9e03de55312b58b"
+ },
+ {
+  "minAcres": 20,
+  "cutoffs": {
+   "fire": 100
+  },
+  "counts": [
+   7400,
+   9
+  ],
+  "apnSha1": "f7c2ba32139d1c03ee8a478edd3af040d7c6827e"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 80,
+   "slope": 90
+  },
+  "counts": [
+   3826,
+   3077,
+   205
+  ],
+  "apnSha1": "6738bab8b6f31f42011ef3f1a16993230ed8b163"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 60,
+   "slope": 80
+  },
+  "counts": [
+   3826,
+   3361,
+   244
+  ],
+  "apnSha1": "db47624c5fa69a1bf084f05c9fcb5937b9451778"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 40,
+   "slope": 60
+  },
+  "counts": [
+   3826,
+   3508,
+   346
+  ],
+  "apnSha1": "56af3a9d12dee4ddfa3e6299628300ba3cf1087a"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 73,
+   "slope": 37
+  },
+  "counts": [
+   3826,
+   3200,
+   431
+  ],
+  "apnSha1": "8f1b84f6eaa6be7b75f5b6a67010c7fba0154fa5"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 100,
+   "slope": 100
+  },
+  "counts": [
+   3826,
+   1088,
+   17
+  ],
+  "apnSha1": "eb9786b9a65f1749f84fe79383beb546e6dd5795"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "lcmap": 0,
+   "slope": 0
+  },
+  "counts": [
+   3826,
+   3826,
+   3826
+  ],
+  "apnSha1": "5f1d93717f0cce06f145bed4d501af405387df2a"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "fire": 50
+  },
+  "counts": [
+   3826,
+   294
+  ],
+  "apnSha1": "12898eca9e3ef3e7d185ba58162feb03ca944f53"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "fire": 10
+  },
+  "counts": [
+   3826,
+   631
+  ],
+  "apnSha1": "da4b18a024a89b81148dd26429cd8f3bbed5ba5e"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "fire": 1
+  },
+  "counts": [
+   3826,
+   796
+  ],
+  "apnSha1": "160719c780e9ae86e71767f5619e94fa942a6ebe"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "fire": 33
+  },
+  "counts": [
+   3826,
+   405
+  ],
+  "apnSha1": "f5f8b8f28d1736c49ca9f9cc5af159e792272cf2"
+ },
+ {
+  "minAcres": 40,
+  "cutoffs": {
+   "fire": 100
+  },
+  "counts": [
+   3826,
+   2
+  ],
+  "apnSha1": "2b19f6f96026605054c0b1868f789dcf4e5a9180"
+ }
+]
